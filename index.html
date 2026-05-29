@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Hasil Ujian - M3 Glassmorphism</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* --- RESET & BASE STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f0f7ff;
+            color: #1e293b;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding-bottom: 80px; /* Ruang untuk Bottom Navbar */
+        }
+
+        /* --- CONTAINER MOBILE-FIRST (MAX 440px) --- */
+        .container-mobile {
+            width: 100%;
+            max-width: 440px;
+            min-height: 100vh;
+            background: transparent;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- EXPRESSIVE GLASSMORPHISM STYLE (MATERIAL 3) --- */
+        .m3-glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.04);
+        }
+
+        /* --- HEADER SEKOLAH --- */
+        .school-header {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .school-header h1 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .school-header p {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* --- NAVIGASI UTAMA (BOTTOM NAVBAR FIXED) --- */
+        .bottom-navbar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 440px;
+            height: 64px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-top: 1px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 999;
+            box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.03);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            width: 35%;
+            height: 100%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .nav-item.active {
+            color: #2563eb;
+        }
+
+        .nav-item.active i {
+            transform: translateY(-2px);
+        }
+
+        /* --- LAMAN KONTEN & VISIBILITAS --- */
+        .page-content {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .page-content.active {
+            display: flex;
+        }
+
+        /* --- LAMAN 1: HOME (REKAPITULASI) --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 16px;
+        }
+
+        .stat-card h3 {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e3a8a;
+        }
+
+        .chart-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chart-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-label {
+            width: 70px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .chart-bar-wrapper {
+            flex-index: 1;
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.04);
+            height: 14px;
+            border-radius: 7px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chart-bar {
+            height: 100%;
+            border-radius: 7px;
+            transition: width 1s ease-out;
+        }
+
+        .bar-baik { background: #10b981; }
+        .bar-memadai { background: #3b82f6; }
+        .bar-kurang { background: #f43f5e; }
+
+        .chart-value {
+            width: 45px;
+            text-align: right;
+            font-size: 11px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        /* --- LAMAN 2: NILAIKU (PENCARIAN) --- */
+        .search-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .search-box label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 16px;
+            color: #94a3b8;
+            font-size: 16px;
+        }
+
+        .nisn-input {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            border: 1.5px solid rgba(0, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e293b;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .nisn-input:focus {
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-search {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-search:active {
+            transform: scale(0.98);
+            background: #1d4ed8;
+        }
+
+        /* --- LOADING SPINNER ANIMATION --- */
+        .loading-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            gap: 16px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(37, 99, 235, 0.1);
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+        }
+
+        .pulse-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2563eb;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* --- KARTU HASIL INDIVIDU & VARIANT --- */
+        #result-wrapper {
+            display: none;
+        }
+
+        .result-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ANIMASI BOUNCE (SURPRISE EFFECT) */
+        .bounce-in {
+            animation: bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            70% { transform: scale(0.9); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* CARD VARIANT RANK 1 (JUARA 1 - EMAS/HIJAU) */
+        .card-rank-1 {
+            background: linear-index-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+            border: 2px solid #34d399 !important;
+            box-shadow: 0 10px 30px rgba(52, 211, 153, 0.2);
+            background-size: 200% 200% !important;
+            animation: shimmer-bg 3s linear infinite;
+        }
+        .card-rank-1 .badge-rank { background: #047857; color: #fff; }
+
+        /* CARD VARIANT RANK 2 (JUARA 2 - BIRU PASTEL) */
+        .card-rank-2 {
+            background: linear-index-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important;
+            border: 2px solid #60a5fa !important;
+            box-shadow: 0 10px 30px rgba(96, 165, 250, 0.2);
+        }
+        .card-rank-2 .badge-rank { background: #1d4ed8; color: #fff; }
+
+        /* CARD VARIANT RANK 3 (JUARA 3 - JINGGA/PERUNGGU PASTEL) */
+        .card-rank-3 {
+            background: linear-index-gradient(135deg, #ffedd5 0%, #fed7aa 100%) !important;
+            border: 2px solid #fb923c !important;
+            box-shadow: 0 10px 30px rgba(251, 146, 60, 0.2);
+        }
+        .card-rank-3 .badge-rank { background: #c2410c; color: #fff; }
+
+        /* CARD VARIANT RANK NETRAL */
+        .card-rank-netral .badge-rank { background: #64748b; color: #fff; }
+
+        @keyframes shimmer-bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ATURAN LENCANA RANKING */
+        .badge-rank {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* LAYOUT VERTIKAL KELURUSAN BARIS NILAI (ANTI-NABRAK) */
+        .scores-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 24px;
+            margin-bottom: 20px;
+        }
+
+        .score-row-box {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 16px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .score-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .subject-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        /* TAG KATEGORI WIDTH AUTO BIAR TDK NABRAK ANGKA */
+        .score-tag {
+            width: auto;
+            align-self: flex-start;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .tag-baik { background: #d1fae5; color: #065f46; }
+        .tag-memadai { background: #dbeafe; color: #1e40af; }
+        .tag-kurang { background: #ffe4e6; color: #991b1b; }
+
+        .score-number {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* KAKI KARTU HASIL */
+        .card-footer {
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            padding-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .footer-student-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+        }
+
+        .footer-student-nisn {
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .footer-average-box {
+            margin-top: 6px;
+            background: rgba(0, 0, 0, 0.03);
+            padding: 8px 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+
+        /* NOT FOUND MESSAGES */
+        .not-found-card {
+            text-align: center;
+            padding: 30px 20px;
+            color: #64748b;
+        }
+        .not-found-card i {
+            font-size: 32px;
+            color: #ef4444;
+            margin-bottom: 12px;
+        }
+        .not-found-card p {
+            font-size: 13px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-mobile">
+        
+        <div class="school-header m3-glass">
+            <h1>SD NEGERI SODONG 01</h1>
+            <p>Hasil Tes Kemampuan Akademik Tahun 2026</p>
+        </div>
+
+        <div id="page-home" class="page-content">
+            <div class="stats-grid">
+                <div class="stat-card m3-glass">
+                    <h3>Rerata MTK</h3>
+                    <div class="value" id="avg-mtk">0.0</div>
+                </div>
+                <div class="stat-card m3-glass">
+                    <h3>Rerata BIN</h3>
+                    <div class="value" id="avg-bin">0.0</div>
+                </div>
+            </div>
+
+            <div class="m3-glass chart-section">
+                <div class="chart-title">
+                    <i class="fa-solid fa-chart-bar color: #2563eb"></i> Distribusi Predikat Matematika
+                </div>
+                <div class="chart-container" id="chart-mtk-container">
+                    </div>
+            </div>
+
+            <div class="m3-glass chart-section">
+                <div class="chart-title">
+                    <i class="fa-solid fa-chart-bar color: #2563eb"></i> Distribusi Predikat B. Indonesia
+                </div>
+                <div class="chart-container" id="chart-bin-container">
+                    </div>
+            </div>
+        </div>
+
+        <div id="page-nilaiku" class="page-content active">
+            <div class="m3-glass search-box">
+                <label for="nisnInput">Pencarian Nilai Siswa</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-fingerprint"></i>
+                    <input type="number" id="nisnInput" class="nisn-input" placeholder="Masukkan 10 digit NISN Anda" oninput="javascript: if (this.value.length > 10) this.value = this.value.slice(0, 10);">
+                </div>
+                <button class="btn-search" onclick="cariNilai()">
+                    <i class="fa-solid fa-envelope-open-text"></i> Buka Amplop Nilai
+                </button>
+            </div>
+
+            <div class="loading-container" id="loading-spinner">
+                <div class="spinner"></div>
+                <div class="pulse-text">Memvalidasi Data Dokumen...</div>
+            </div>
+
+            <div id="result-wrapper">
+                </div>
+        </div>
+
+    </div>
+
+    <nav class="bottom-navbar">
+        <button class="nav-item" id="nav-home" onclick="switchPage('home')">
+            <i class="fa-solid fa-chart-simple"></i>
+            <span>Home</span>
+        </button>
+        <button class="nav-item active" id="nav-nilaiku" onclick="switchPage('nilaiku')">
+            <i class="fa-solid fa-address-card"></i>
+            <span>Nilaiku</span>
+        </button>
+    </nav>
+
+    <script>
+        // DATA EXTRACED FULL 64 SISWA BERDASARKAN DOKUMEN DKHTKA 2026
+        const rawData = [
+            { nisn: "3131636750", nama: "ALZENA JIHAN FITRIYAH", mtk: 36.67, mtkKet: "Memadai", bin: 56.67, binKet: "Memadai" },
+            { nisn: "0145979510", nama: "MUHAMAD RAYKA", mtk: 46.67, mtkKet: "Memadai", bin: 50.00, binKet: "Memadai" },
+            { nisn: "0143621173", nama: "KEVIN ALVARO REVATA", mtk: 53.33, mtkKet: "Memadai", bin: 80.00, binKet: "Baik" },
+            { nisn: "0136041023", nama: "RAISA DESTIARA PUTRI", mtk: 60.00, mtkKet: "Baik", bin: 83.33, binKet: "Baik" },
+            { nisn: "0134934831", nama: "MUHAMAD KRIS ANDIKA", mtk: 36.67, mtkKet: "Memadai", bin: 46.67, binKet: "Kurang" },
+            { nisn: "3137538944", nama: "DIAN", mtk: 23.33, mtkKet: "Kurang", bin: 56.67, binKet: "Memadai" },
+            { nisn: "3130672893", nama: "FHATIR REZKY RAMADHAN", mtk: 26.67, mtkKet: "Kurang", bin: 63.33, binKet: "Memadai" },
+            { nisn: "3134668928", nama: "NABILA INDRIYANI", mtk: 36.67, mtkKet: "Memadai", bin: 63.33, binKet: "Memadai" },
+            { nisn: "3147972569", nama: "MUHAMAD RAMDHANI", mtk: 56.67, mtkKet: "Baik", bin: 80.00, binKet: "Baik" },
+            { nisn: "3140746167", nama: "MARSYA NABILA HAKIM", mtk: 46.67, mtkKet: "Memadai", bin: 73.33, binKet: "Memadai" },
+            { nisn: "0139907006", nama: "NAZWA NUR ISLAMIYAH", mtk: 60.00, mtkKet: "Baik", bin: 93.33, binKet: "Baik" },
+            { nisn: "3143349020", nama: "KHANZA MUFIDAH", mtk: 46.67, mtkKet: "Memadai", bin: 60.00, binKet: "Memadai" },
+            { nisn: "3141645499", nama: "OASE SARI SALMA", mtk: 46.67, mtkKet: "Memadai", bin: 63.33, binKet: "Memadai" },
+            { nisn: "3132621802", nama: "SALSA ASYIFA DAULAY", mtk: 36.67, mtkKet: "Memadai", bin: 66.67, binKet: "Memadai" },
+            { nisn: "3136424884", nama: "EL FATHAN IRAWAN", mtk: 50.00, mtkKet: "Memadai", bin: 70.00, binKet: "Memadai" },
+            { nisn: "3132461199", nama: "RISMA", mtk: 10.00, mtkKet: "Kurang", bin: 50.00, binKet: "Memadai" },
+            { nisn: "3138934638", nama: "MUHAMAD FATIR AL FARIJI", mtk: 40.00, mtkKet: "Memadai", bin: 43.33, binKet: "Kurang" },
+            { nisn: "0143195871", nama: "AQILA MEILIA DARMANSYAH", mtk: 46.67, mtkKet: "Memadai", bin: 66.67, binKet: "Memadai" },
+            { nisn: "3145027006", nama: "RIZKI FEBRIYAN", mtk: 50.00, mtkKet: "Memadai", bin: 73.33, binKet: "Memadai" },
+            { nisn: "3132839663", nama: "ARFAN IBRAHIM", mtk: 20.00, mtkKet: "Kurang", bin: 63.33, binKet: "Memadai" },
+            { nisn: "3138650561", nama: "YUSUF ADITYA RACHMAN", mtk: 40.00, mtkKet: "Memadai", bin: 76.67, binKet: "Baik" },
+            { nisn: "3140176401", nama: "HANNA ISNAINI AFFANTI", mtk: 26.67, mtkKet: "Kurang", bin: 76.67, binKet: "Baik" },
+            { nisn: "3134133861", nama: "ADKHA PRASETYO PRABOWO", mtk: 40.00, mtkKet: "Memadai", bin: 70.00, binKet: "Memadai" },
+            { nisn: "3138940789", nama: "AZKA ALDRIC PUTRA PRATAMA", mtk: 26.67, mtkKet: "Kurang", bin: 60.00, binKet: "Memadai" },
+            { nisn: "3146135498", nama: "MUHAMMAD HUSNI MUBAROK AL-MANAF", mtk: 23.33, mtkKet: "Kurang", bin: 73.33, binKet: "Memadai" },
+            { nisn: "3140756205", nama: "PANDU PRATAMA", mtk: 33.33, mtkKet: "Memadai", bin: 63.33, binKet: "Memadai" },
+            { nisn: "0144467454", nama: "MUHAMAD ARQAN RAMADHAN", mtk: 43.33, mtkKet: "Memadai", bin: 70.00, binKet: "Memadai" },
+            { nisn: "3144956287", nama: "REYNA ZIPANA DENISA", mtk: 53.33, mtkKet: "Memadai", bin: 63.33, binKet: "Memadai" },
+            { nisn: "0145142995", nama: "DASTAN SUGIRI RAHMAT", mtk: 36.67, mtkKet: "Memadai", bin: 80.00, binKet: "Baik" },
+            { nisn: "3133904706", nama: "ZAHRA APRILLIYA", mtk: 53.33, mtkKet: "Memadai", bin: 83.33, binKet: "Baik" },
+            { nisn: "0144948146", nama: "MUHAMAD PUTRA ALBANTANI SUBEKTI", mtk: 33.33, mtkKet: "Memadai", bin: 33.33, binKet: "Kurang" },
+            { nisn: "0138796667", nama: "RIYAN FERDIANSYAH", mtk: 43.33, mtkKet: "Memadai", bin: 43.33, binKet: "Kurang" },
+            { nisn: "3131071022", nama: "INDRA REZKY NUGRAHA", mtk: 30.00, mtkKet: "Kurang", bin: 50.00, binKet: "Memadai" },
+            { nisn: "3135969394", nama: "INDAH DELA AGUSTIN", mtk: 30.00, mtkKet: "Kurang", bin: 73.33, binKet: "Memadai" },
+            { nisn: "3137709970", nama: "SRI ADELIA FUTRI", mtk: 63.33, mtkKet: "Baik", bin: 66.67, binKet: "Memadai" },
+            { nisn: "3148850677", nama: "M. ZAKHIR RAFKA SANDIANA PUTRA", mtk: 60.00, mtkKet: "Baik", bin: 80.00, binKet: "Baik" },
+            { nisn: "3143230921", nama: "SHIDARTA MANGGALA PUTTA", mtk: 36.67, mtkKet: "Memadai", bin: 63.33, binKet: "Memadai" },
+            { nisn: "0139784291", nama: "MUHAMAD QAIS TABANI", mtk: 46.67, mtkKet: "Memadai", bin: 86.67, binKet: "Baik" },
+            { nisn: "3147591144", nama: "MUHAMAD NAZRIL PRATAMA", mtk: 46.67, mtkKet: "Memadai", bin: 63.33, binKet: "Memadai" },
+            { nisn: "0131136774", nama: "NADIRA NUR OKTAVIANI", mtk: 36.67, mtkKet: "Memadai", bin: 86.67, binKet: "Baik" },
+            { nisn: "0136927568", nama: "GALVIN EPRAY PURBA", mtk: 50.00, mtkKet: "Memadai", bin: 83.33, binKet: "Baik" },
+            { nisn: "0149730934", nama: "MUHAMAD RANGGA ARDYANSYAH", mtk: 26.67, mtkKet: "Kurang", bin: 73.33, binKet: "Memadai" },
+            { nisn: "3131657827", nama: "WELYANA KEYSA RIZARA", mtk: 26.67, mtkKet: "Kurang", bin: 70.00, binKet: "Memadai" },
+            { nisn: "0132164115", nama: "NAZWA FADILLAH", mtk: 33.33, mtkKet: "Memadai", bin: 63.33, binKet: "Memadai" },
+            { nisn: "3132825871", nama: "RISTI FITRIA JANNATU SAUQIYA", mtk: 46.67, mtkKet: "Memadai", bin: 76.67, binKet: "Baik" },
+            { nisn: "3139627020", nama: "AFIFAH HASNA HERMAWANTO", mtk: 53.33, mtkKet: "Memadai", bin: 83.33, binKet: "Baik" },
+            { nisn: "3140655046", nama: "ICHA MOLINA", mtk: 46.67, mtkKet: "Memadai", bin: 66.67, binKet: "Memadai" },
+            { nisn: "3149926003", nama: "KHAQIFAH NAYLA ZAKIRAH", mtk: 36.67, mtkKet: "Memadai", bin: 66.67, binKet: "Memadai" },
+            { nisn: "3144995931", nama: "MEYLIPAH PENTANA SIRINGO RINGO", mtk: 40.00, mtkKet: "Memadai", bin: 56.67, binKet: "Memadai" },
+            { nisn: "3136794289", nama: "RISKI ALBUKHORI", mtk: 43.33, mtkKet: "Memadai", bin: 60.00, binKet: "Memadai" },
+            { nisn: "3140502316", nama: "FELICIA MARITO", mtk: 66.67, mtkKet: "Baik", bin: 90.00, binKet: "Baik" },
+            { nisn: "3138204817", nama: "SINTA ENJILINA", mtk: 40.00, mtkKet: "Memadai", bin: 86.67, binKet: "Baik" },
+            { nisn: "0145187395", nama: "REGINA PUTRI", mtk: 26.67, mtkKet: "Kurang", bin: 46.67, binKet: "Kurang" },
+            { nisn: "0134924459", nama: "DARREL AXEL ANGELO", mtk: 36.67, mtkKet: "Memadai", bin: 86.67, binKet: "Baik" },
+            { nisn: "3133216198", nama: "DIAZ FAJAR RAMADHAN", mtk: 70.00, mtkKet: "Baik", bin: 63.33, binKet: "Memadai" },
+            { nisn: "0134292725", nama: "MUTIARA ANINDITA PUTRI ARDIANTO", mtk: 30.00, mtkKet: "Kurang", bin: 66.67, binKet: "Memadai" },
+            { nisn: "0146578855", nama: "NURI MAULIDA", mtk: 30.00, mtkKet: "Kurang", bin: 80.00, binKet: "Baik" },
+            { nisn: "3135236931", nama: "AMANDA DWI RAMADHANI", mtk: 30.00, mtkKet: "Kurang", bin: 66.67, binKet: "Memadai" },
+            { nisn: "3130075273", nama: "ASH HABUR DIMAS PRASETYO", mtk: 30.00, mtkKet: "Kurang", bin: 63.33, binKet: "Memadai" },
+            { nisn: "3130154068", nama: "MARVEL ALDIANSYAH", mtk: 36.67, mtkKet: "Memadai", bin: 53.33, binKet: "Memadai" },
+            { nisn: "0148538724", nama: "ASYIFA AQILLA YUSUP", mtk: 70.00, mtkKet: "Baik", bin: 86.67, binKet: "Baik" },
+            { nisn: "3147525250", nama: "MUTIARA IZZATUNNISA", mtk: 36.67, mtkKet: "Memadai", bin: 76.67, binKet: "Baik" },
+            { nisn: "0139795286", nama: "RIRIS MARWAH", mtk: 26.67, mtkKet: "Kurang", bin: 33.33, binKet: "Kurang" },
+            { nisn: "0135030595", nama: "MUHAMMAD AFFAN NURMAJID", mtk: 33.33, mtkKet: "Memadai", bin: 63.33, binKet: "Memadai" }
+        ];
+
+        let processedData = [];
+
+        // AMBIL INPUT JAVASCRIPT & LOGIKA PEMROSESAN PERINGKAT OTOMATIS
+        function initData() {
+            processedData = rawData.map(student => {
+                const avg = (student.mtk + student.bin) / 2;
+                return { ...student, average: parseFloat(avg.toFixed(2)) };
+            });
+
+            // Urutkan berdasarkan rata-rata tertinggi ke terendah
+            processedData.sort((a, b) => b.average - a.average);
+
+            // Set Peringkat (Rank) secara otomatis
+            processedData = processedData.map((student, index) => {
+                return { ...student, rank: index + 1 };
+            });
+
+            hitungStatistikKelas();
+        }
+
+        // LOGIKA KONTEN LAMAN 1: REKAPITULASI KELAS (ANONIM)
+        function hitungStatistikKelas() {
+            let totalMtk = 0;
+            let totalBin = 0;
+
+            let mtkPredikat = { Baik: 0, Memadai: 0, Kurang: 0 };
+            let binPredikat = { Baik: 0, Memadai: 0, Kurang: 0 };
+
+            processedData.forEach(s => {
+                totalMtk += s.mtk;
+                totalBin += s.bin;
+
+                // Hitung Distribusi Predikat MTK
+                if(s.mtkKet.includes("Baik")) mtkPredikat.Baik++;
+                else if(s.mtkKet.includes("Memadai")) mtkPredikat.Memadai++;
+                else mtkPredikat.Kurang++;
+
+                // Hitung Distribusi Predikat BIN
+                if(s.binKet.includes("Baik")) binPredikat.Baik++;
+                else if(s.binKet.includes("Memadai")) binPredikat.Memadai++;
+                else binPredikat.Kurang++;
+            });
+
+            const totalSiswa = processedData.length;
+
+            // Suntik Rata-rata Kelas
+            document.getElementById('avg-mtk').innerText = (totalMtk / totalSiswa).toFixed(2);
+            document.getElementById('avg-bin').innerText = (totalBin / totalSiswa).toFixed(2);
+
+            // Render Grafik Batang Kustom
+            renderBarChart('chart-mtk-container', mtkPredikat, totalSiswa);
+            renderBarChart('chart-bin-container', binPredikat, totalSiswa);
+        }
+
+        function renderBarChart(containerId, predikatObj, totalSiswa) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            const keys = ['Baik', 'Memadai', 'Kurang'];
+            const classes = { Baik: 'bar-baik', Memadai: 'bar-memadai', Kurang: 'bar-kurang' };
+
+            keys.forEach(key => {
+                const count = predikatObj[key];
+                const percentage = ((count / totalSiswa) * 100).toFixed(1);
+
+                const row = document.createElement('div');
+                row.className = 'chart-row';
+                row.innerHTML = `
+                    <div class="chart-label">${key}</div>
+                    <div class="chart-bar-wrapper">
+                        <div class="chart-bar ${classes[key]}" style="width: ${percentage}%"></div>
+                    </div>
+                    <div class="chart-value">${count} mhs</div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // KONTEN LAMAN 2: SISTEM SEARCHING & ANIMASI DRAMATIS
+        function cariNilai() {
+            const nisnInput = document.getElementById('nisnInput').value.trim();
+            const spinner = document.getElementById('loading-spinner');
+            const wrapper = document.getElementById('result-wrapper');
+
+            // Sembunyikan hasil lama jika ada
+            wrapper.style.display = 'none';
+            wrapper.innerHTML = '';
+
+            if (nisnInput === "") {
+                alert("Harap masukkan 10 digit NISN Anda terlebih dahulu.");
+                return;
+            }
+
+            // Tampilkan Efek Loading Spinner
+            spinner.style.display = 'flex';
+
+            setTimeout(() => {
+                spinner.style.display = 'none';
+
+                // Cari data berdasarkan NISN secara real-time / match tepat
+                const siswa = processedData.find(s => s.nisn === nisnInput);
+
+                wrapper.style.display = 'block';
+
+                if (siswa) {
+                    let rankClass = "card-rank-netral";
+                    let rankBadge = `<i class="fa-solid fa-award"></i> Peringkat ${siswa.rank}`;
+
+                    if (siswa.rank === 1) {
+                        rankClass = "card-rank-1";
+                        rankBadge = `<i class="fa-solid fa-trophy"></i> Juara 1`;
+                    } else if (siswa.rank === 2) {
+                        rankClass = "card-rank-2";
+                        rankBadge = `<i class="fa-solid fa-medal"></i> Juara 2`;
+                    } else if (siswa.rank === 3) {
+                        rankClass = "card-rank-3";
+                        rankBadge = `<i class="fa-solid fa-medal"></i> Juara 3`;
+                    }
+
+                    wrapper.innerHTML = `
+                        <div class="m3-glass result-card bounce-in ${rankClass}">
+                            <div class="badge-rank">${rankBadge}</div>
+                            
+                            <div class="scores-list">
+                                <div class="score-row-box">
+                                    <div class="score-info">
+                                        <div class="subject-name">Matematika</div>
+                                        <div class="score-tag ${getPredikatClass(siswa.mtkKet)}">${siswa.mtkKet}</div>
+                                    </div>
+                                    <div class="score-number">${siswa.mtk}</div>
+                                </div>
+
+                                <div class="score-row-box">
+                                    <div class="score-info">
+                                        <div class="subject-name">Bahasa Indonesia</div>
+                                        <div class="score-tag ${getPredikatClass(siswa.binKet)}">${siswa.binKet}</div>
+                                    </div>
+                                    <div class="score-number">${siswa.bin}</div>
+                                </div>
+                            </div>
+
+                            <div class="card-footer">
+                                <div class="footer-student-name">${siswa.nama}</div>
+                                <div class="footer-student-nisn">NISN: ${siswa.nisn}</div>
+                                <div class="footer-average-box">
+                                    <span>Rerata Kombinasi</span>
+                                    <span>${siswa.average}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Jika NISN tidak ditemukan
+                    wrapper.innerHTML = `
+                        <div class="m3-glass not-found-card bounce-in">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                            <p>Maaf, NISN "${nisnInput}" tidak ditemukan dalam lembar kolektif nilai kelas.</p>
+                        </div>
+                    `;
+                }
+            }, 1200); // Penahanan waktu 1.2 detik demi membangun ketegangan positif
+        }
+
+        function getPredikatClass(ket) {
+            if(ket.includes("Baik")) return "tag-baik";
+            if(ket.includes("Memadai")) return "tag-memadai";
+            return "tag-kurang";
+        }
+
+        // SISTEM NAVIGASI LAMAN NAVBAR
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            if (pageId === 'home') {
+                document.getElementById('page-home').classList.add('active');
+                document.getElementById('nav-home').classList.add('active');
+            } else if (pageId === 'nilaiku') {
+                document.getElementById('page-nilaiku').classList.add('active');
+                document.getElementById('nav-nilaiku').classList.add('active');
+            }
+        }
+
+        // Eksekusi data olahan saat aplikasi dimuat pertama kali
+        window.onload = initData;
+    </script>
+</body>
+</html>
